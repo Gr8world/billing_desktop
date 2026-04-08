@@ -1,6 +1,5 @@
-#!/usr/bin/env bash
-set -o errexit
-set -o pipefail
+#!/bin/sh
+set -e
 
 python manage.py migrate --noinput
 python manage.py collectstatic --noinput

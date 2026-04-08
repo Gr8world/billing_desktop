@@ -1,5 +1,5 @@
-#!/usr/bin/env bash
-set -o errexit
+#!/bin/sh
+set -e
 
 pip install -r requirements.txt
 python manage.py collectstatic --noinput
