@@ -7,3 +7,4 @@ crispy-bootstrap5>=0.7
 psycopg[binary]>=3.2.0
 whitenoise>=6.6.0
 gunicorn>=22.0.0
+qrcode
