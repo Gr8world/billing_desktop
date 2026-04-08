@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block page_title %}{{ action }} Company{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-0">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-building me-2"></i>{{ action }} Company
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Company Name *</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                            <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Owner Name *</label>
+                            {{ form.owner_name }}
+                            {% if form.owner_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.owner_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phone *</label>
+                            {{ form.phone }}
+                            {% if form.phone.errors %}
+                            <div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                            <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Address *</label>
+                        {{ form.address }}
+                        {% if form.address.errors %}
+                        <div class="text-danger small mt-1">{{ form.address.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">City *</label>
+                            {{ form.city }}
+                            {% if form.city.errors %}
+                            <div class="text-danger small mt-1">{{ form.city.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">State *</label>
+                            {{ form.state }}
+                            {% if form.state.errors %}
+                            <div class="text-danger small mt-1">{{ form.state.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Pincode *</label>
+                            {{ form.pincode }}
+                            {% if form.pincode.errors %}
+                            <div class="text-danger small mt-1">{{ form.pincode.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">GST Number</label>
+                            {{ form.gst_number }}
+                            {% if form.gst_number.errors %}
+                            <div class="text-danger small mt-1">{{ form.gst_number.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">PAN Number</label>
+                            {{ form.pan_number }}
+                            {% if form.pan_number.errors %}
+                            <div class="text-danger small mt-1">{{ form.pan_number.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Company Logo</label>
+                        {{ form.logo }}
+                        {% if form.logo.errors %}
+                        <div class="text-danger small mt-1">{{ form.logo.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <hr>
+                    <h6>Bank Details</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Bank Name</label>
+                            {{ form.bank_name }}
+                            {% if form.bank_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.bank_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Account Number</label>
+                            {{ form.account_number }}
+                            {% if form.account_number.errors %}
+                            <div class="text-danger small mt-1">{{ form.account_number.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">IFSC Code</label>
+                            {{ form.ifsc_code }}
+                            {% if form.ifsc_code.errors %}
+                            <div class="text-danger small mt-1">{{ form.ifsc_code.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>{{ action }} Company</button>
+                        <a href="{% url 'companies:company_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

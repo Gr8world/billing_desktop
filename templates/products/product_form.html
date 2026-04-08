@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block page_title %}{{ action }} Product{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-0">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-box me-2"></i>{{ action }} Product
+            </div>
+            <div class="card-body">
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <strong>Error!</strong>
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Product Name *</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label class="form-label mb-1">Category</label>
+                                <a href="{% url 'categories:category_create' %}" class="small text-decoration-none">+ Add Category</a>
+                            </div>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                                <div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">HSN Code</label>
+                            {{ form.hsn_code }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">SAC Code</label>
+                            {{ form.sac_code }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Unit *</label>
+                            {{ form.unit }}
+                            {% if form.unit.errors %}
+                                <div class="text-danger small mt-1">{{ form.unit.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Base Unit *</label>
+                            {{ form.base_unit }}
+                            {% if form.base_unit.errors %}
+                                <div class="text-danger small mt-1">{{ form.base_unit.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Purchase Price</label>
+                            {{ form.purchase_price }}
+                            {% if form.purchase_price.errors %}
+                                <div class="text-danger small mt-1">{{ form.purchase_price.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Sale Price *</label>
+                            {{ form.sale_price }}
+                            {% if form.sale_price.errors %}
+                                <div class="text-danger small mt-1">{{ form.sale_price.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">GST % *</label>
+                            {{ form.gst_percentage }}
+                            {% if form.gst_percentage.errors %}
+                                <div class="text-danger small mt-1">{{ form.gst_percentage.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Stock Quantity</label>
+                            {{ form.stock_quantity }}
+                            {% if form.stock_quantity.errors %}
+                                <div class="text-danger small mt-1">{{ form.stock_quantity.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Min Stock Level</label>
+                            {{ form.min_stock_level }}
+                            {% if form.min_stock_level.errors %}
+                                <div class="text-danger small mt-1">{{ form.min_stock_level.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        {{ form.description }}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Composition</label>
+                            {{ form.composition }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Batch No</label>
+                            {{ form.batch_no }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Expiry Date</label>
+                        {{ form.expiry_date }}
+                        {% if form.expiry_date.errors %}
+                            <div class="text-danger small mt-1">{{ form.expiry_date.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.unit_conversions_text.label }}</label>
+                        {{ form.unit_conversions_text }}
+                        <small class="form-text text-muted d-block mt-1">
+                            {{ form.unit_conversions_text.help_text }}
+                        </small>
+                        {% if form.unit_conversions_text.errors %}
+                            <div class="text-danger small mt-1">{{ form.unit_conversions_text.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3 form-check">
+                        {{ form.is_active }}
+                        <label class="form-check-label" for="id_is_active">Product is Active</label>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>{{ action }} Product</button>
+                        <a href="{% url 'products:product_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

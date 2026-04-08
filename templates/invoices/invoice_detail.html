@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load qrcode_tags %}
+{% block page_title %}Invoice Details{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-file-invoice me-2"></i>Invoice #{{ invoice.invoice_number }}</span>
+                <div>
+                    <a href="{% url 'invoices:invoice_print' invoice.pk %}" class="btn btn-sm btn-secondary" target="_blank"><i class="fas fa-print me-1"></i>Print</a>
+                    <a href="{% url 'invoices:invoice_pdf' invoice.pk %}" class="btn btn-sm btn-primary"><i class="fas fa-file-pdf me-1"></i>PDF</a>
+                    {% if invoice.payment_status != 'paid' and not invoice.is_cancelled %}
+                    <a href="{% url 'invoices:pay' invoice.pk %}" class="btn btn-sm btn-success"><i class="fas fa-money-bill me-1"></i>Record Payment</a>
+                    <a href="{% url 'invoices:cancel_invoice' invoice.pk %}" class="btn btn-sm btn-danger"><i class="fas fa-times me-1"></i>Cancel</a>
+                    {% endif %}
+                    <a href="{% url 'invoices:invoice_list' %}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Back</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>{{ company.name }}</h5>
+                        <p class="mb-1">{{ company.address }}</p>
+                        <p class="mb-1">{{ company.city }}, {{ company.state }} - {{ company.pincode }}</p>
+                        {% if company.gst_number %}<p class="mb-1"><strong>GST:</strong> {{ company.gst_number }}</p>{% endif %}
+                        {% if company.phone %}<p class="mb-1"><strong>Phone:</strong> {{ company.phone }}</p>{% endif %}
+                        {% if company.email %}<p class="mb-0"><strong>Email:</strong> {{ company.email }}</p>{% endif %}
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <h4 class="text-primary">INVOICE</h4>
+                        <p class="mb-1"><strong>#{{ invoice.invoice_number }}</strong></p>
+                        <p class="mb-1">Date: {{ invoice.invoice_date }}</p>
+                        <p class="mb-1">
+                            Status: 
+                            {% if invoice.payment_status == 'paid' %}
+                            <span class="badge bg-success">Paid</span>
+                            {% elif invoice.payment_status == 'partial' %}
+                            <span class="badge bg-warning">Partial</span>
+                            {% else %}
+                            <span class="badge bg-danger">Unpaid</span>
+                            {% endif %}
+                        </p>
+                        {% if invoice.is_cancelled %}
+                        <span class="badge bg-dark">Cancelled</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <h6>Bill To:</h6>
+                        <p class="mb-1"><strong>{{ invoice.customer.name }}</strong></p>
+                        <p class="mb-1">{{ invoice.customer.address|default:"" }}</p>
+                        <p class="mb-1">{{ invoice.customer.city|default:"" }}{% if invoice.customer.state %}, {{ invoice.customer.state }}{% endif %} {% if invoice.customer.pincode %}- {{ invoice.customer.pincode }}{% endif %}</p>
+                        {% if invoice.customer.phone %}<p class="mb-1">Phone: {{ invoice.customer.phone }}</p>{% endif %}
+                        {% if invoice.customer.gst_number %}<p class="mb-0">GST: {{ invoice.customer.gst_number }}</p>{% endif %}
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Description</th>
+                                <th>HSN</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-end">Rate</th>
+                                <th class="text-end">Taxable</th>
+                                <th class="text-center">GST %</th>
+                                <th class="text-end">CGST</th>
+                                <th class="text-end">SGST</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in invoice.items.all %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>
+                                    {{ item.product_name }}{% if item.product.composition %} ({{ item.product.composition }}){% endif %}
+                                </td>
+                                <td>{{ item.hsn_code|default:"-" }}</td>
+                                <td class="text-center">{{ item.quantity }} {{ item.unit }}</td>
+                                <td class="text-end">₹{{ item.rate|floatformat:2 }}</td>
+                                <td class="text-end">₹{{ item.taxable_amount|floatformat:2 }}</td>
+                                <td class="text-center">{{ item.gst_percentage }}%</td>
+                                <td class="text-end">₹{{ item.cgst_amount|floatformat:2 }}</td>
+                                <td class="text-end">₹{{ item.sgst_amount|floatformat:2 }}</td>
+                                <td class="text-end"><strong>₹{{ item.total_amount|floatformat:2 }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="row justify-content-end">
+                    <div class="col-md-5">
+                        <table class="table table-sm">
+                            <tr>
+                                <th class="text-end">Subtotal:</th>
+                                <td class="text-end">₹{{ invoice.subtotal|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">CGST:</th>
+                                <td class="text-end">₹{{ invoice.total_cgst|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">SGST:</th>
+                                <td class="text-end">₹{{ invoice.total_sgst|floatformat:2 }}</td>
+                            </tr>
+                            {% if invoice.discount_amount > 0 %}
+                            <tr>
+                                <th class="text-end">Discount:</th>
+                                <td class="text-end">-₹{{ invoice.discount_amount|floatformat:2 }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr class="table-secondary">
+                                <th class="text-end fs-5">Grand Total:</th>
+                                <td class="text-end fs-5"><strong>₹{{ invoice.grand_total|floatformat:2 }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Amount Paid:</th>
+                                <td class="text-end text-success">₹{{ invoice.amount_paid|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <th class="text-end">Amount Due:</th>
+                                <td class="text-end text-danger">₹{{ invoice.amount_due|floatformat:2 }}</td>
+                            </tr>
+                        </table>
+                        <p class="text-muted text-end"><small>{{ invoice.amount_in_words }}</small></p>
+                    </div>
+                </div>
+                
+                {% if invoice.notes %}
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <h6>Notes:</h6>
+                        <p>{{ invoice.notes|linebreaks }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if invoice.terms_conditions %}
+                <div class="row">
+                    <div class="col-md-12">
+                        <h6>Terms & Conditions:</h6>
+                        <p>{{ invoice.terms_conditions|linebreaks }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if company.bank_name %}
+                <div class="row mt-3">
+                    <div class="col-md-8">
+                        <h6>Bank Details:</h6>
+                        <p class="mb-1"><strong>Bank:</strong> {{ company.bank_name }}</p>
+                        <p class="mb-1"><strong>A/C No:</strong> {{ company.account_number }}</p>
+                        <p class="mb-1"><strong>IFSC:</strong> {{ company.ifsc_code }}</p>
+                        {% if company.upi_id %}
+                        <p class="mb-0"><strong>UPI:</strong> {{ company.upi_id }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4 text-end">
+                        {% if company.upi_id %}
+                            {% generate_payment_qr company.upi_id company.owner_name "" as payment_qr %}
+                            <div class="d-flex flex-column align-items-end">
+                                <h6 class="mb-2">
+                                    <i class="fas fa-mobile-alt me-2"></i>Scan to Pay
+                                </h6>
+                                <img src="data:image/png;base64,{{ payment_qr }}" 
+                                     alt="UPI Payment QR" 
+                                     style="width: 130px; height: 130px; border: 2px solid #0d6efd; padding: 5px; border-radius: 4px;">
+                                <small class="text-muted mt-2">
+                                    <i class="fas fa-qrcode me-1"></i>Google Pay • PhonePe • BHIM
+                                </small>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

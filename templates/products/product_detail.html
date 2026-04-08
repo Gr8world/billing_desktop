@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block page_title %}Product Details{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-box me-2"></i>{{ product.name }}
+                <a href="{% url 'products:product_update' product.pk %}" class="btn btn-sm btn-warning float-end"><i class="fas fa-edit"></i></a>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="40%">Category:</th>
+                        <td>{{ product.category.name|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>HSN Code:</th>
+                        <td>{{ product.hsn_code|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>SAC Code:</th>
+                        <td>{{ product.sac_code|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Unit:</th>
+                        <td>{{ product.get_unit_display }}</td>
+                    </tr>
+                    <tr>
+                        <th>Purchase Price:</th>
+                        <td>₹{{ product.purchase_price|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <th>Sale Price:</th>
+                        <td>₹{{ product.sale_price|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <th>GST %:</th>
+                        <td>{{ product.gst_percentage }}%</td>
+                    </tr>
+                    <tr>
+                        <th>Stock Quantity:</th>
+                        <td>{{ product.stock_quantity }} {{ product.unit }}</td>
+                    </tr>
+                    <tr>
+                        <th>Min Stock Level:</th>
+                        <td>{{ product.min_stock_level }}</td>
+                    </tr>
+                    <tr>
+                        <th>Status:</th>
+                        <td>
+                            {% if product.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Description:</th>
+                        <td>{{ product.description|default:"-"|linebreaks }}</td>
+                    </tr>
+                    <tr>
+                        <th>Created:</th>
+                        <td>{{ product.created_at }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card {% if product.is_low_stock %}border-warning{% endif %}">
+            <div class="card-header {% if product.is_low_stock %}bg-warning text-dark{% endif %}">
+                <i class="fas fa-chart-line me-2"></i>Stock Information
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h3>{{ product.stock_quantity }}</h3>
+                        <p class="text-muted mb-0">Current Stock</p>
+                    </div>
+                    <div class="col-6">
+                        <h3>{{ product.min_stock_level }}</h3>
+                        <p class="text-muted mb-0">Min Level</p>
+                    </div>
+                </div>
+                <hr>
+                {% if product.is_low_stock %}
+                <div class="alert alert-warning mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Low Stock Alert!</strong> Stock is below minimum level.
+                </div>
+                {% else %}
+                <div class="alert alert-success mb-0">
+                    <i class="fas fa-check-circle me-2"></i>
+                    Stock level is healthy.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<a href="{% url 'products:product_list' %}" class="btn btn-outline-secondary mt-3"><i class="fas fa-arrow-left me-2"></i>Back to List</a>
+{% endblock %}

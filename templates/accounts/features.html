@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Features - Billing Desktop{% endblock %}
+
+{% block content %}
+<section class="inner-hero">
+    <div class="container">
+        <div class="section-heading centered">
+            <span class="eyebrow">Feature deep dive</span>
+            <h1 class="inner-hero-title">A focused billing workspace built around the tasks your team repeats every day.</h1>
+            <p>Billing Desktop combines billing, product management, customer records, and GST reporting so your operations feel connected instead of fragmented.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section-shell pt-0">
+    <div class="container">
+        <div class="feature-grid">
+            {% for feature in marketing_features %}
+            <article class="feature-card">
+                <div class="icon-badge"><i class="{{ feature.icon }}"></i></div>
+                <h3>{{ feature.title }}</h3>
+                <p>{{ feature.description }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-shell alt">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Operational value</span>
+            <h2>Useful improvements your team feels immediately.</h2>
+            <p>The app is designed to reduce billing friction, keep business context close, and make status visible without extra effort.</p>
+        </div>
+        <div class="proof-grid">
+            {% for item in operations_highlights %}
+            <article class="proof-card">
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.description }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-5">
+                <div class="section-heading mb-0">
+                    <span class="eyebrow">Workflow clarity</span>
+                    <h2>Simple enough for day-to-day billing, structured enough for reporting needs.</h2>
+                    <p>From the first company setup to the final GST summary, the workflow keeps records connected so nothing important goes missing.</p>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="steps-grid">
+                    {% for step in workflow_steps %}
+                    <article class="step-card">
+                        <span class="step-index">0{{ forloop.counter }}</span>
+                        <h3>{{ step.title }}</h3>
+                        <p>{{ step.description }}</p>
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing Section -->
+<section class="section-shell bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2>Simple, Transparent Pricing</h2>
+            <p class="lead text-muted">Choose the plan that fits your business needs</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom">
+                        <h5 class="card-title mb-1">Free Plan</h5>
+                        <p class="text-muted small mb-0">Get started with basics</p>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="mb-4">₹0<span class="text-muted fs-6">/month</span></h3>
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> 50 invoices/month</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> 1 company</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Basic reporting</li>
+                        </ul>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary w-100">Start Free</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card h-100 border-primary border-2 shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-1">Pro Plan</h5>
+                        <p class="text-white-50 small mb-0">For serious businesses</p>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="mb-4 text-primary">₹199<span class="text-muted fs-6">/month</span></h3>
+                        <ul class="list-unstyled mb-4">
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Unlimited invoices</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> 5 companies</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Advanced reports + API</li>
+                        </ul>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary w-100">Upgrade to Pro</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <a href="{% url 'accounts:pricing' %}" class="btn btn-link" style="text-decoration: none;">
+                    View Full Pricing Details <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="cta-band">
+            <div>
+                <span class="eyebrow text-light">See it in action</span>
+                <h2>Set up your workspace and start billing with a cleaner process.</h2>
+                <p>Create an account to bring products, customers, invoices, and reports together.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg">Get Started</a>
+                <a href="{% url 'accounts:solutions' %}" class="btn btn-outline-light btn-lg">View Use Cases</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

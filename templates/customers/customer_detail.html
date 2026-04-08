@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block page_title %}Customer Details{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-user me-2"></i>{{ customer.name }}
+                <a href="{% url 'customers:customer_update' customer.pk %}" class="btn btn-sm btn-warning float-end"><i class="fas fa-edit"></i></a>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="40%">Phone:</th>
+                        <td>{{ customer.phone }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>{{ customer.email|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>GST Number:</th>
+                        <td>{{ customer.gst_number|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Address:</th>
+                        <td>{{ customer.address|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>City:</th>
+                        <td>{{ customer.city|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>State:</th>
+                        <td>{{ customer.state|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Pincode:</th>
+                        <td>{{ customer.pincode|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Created:</th>
+                        <td>{{ customer.created_at }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-file-invoice me-2"></i>Invoice History
+            </div>
+            <div class="card-body">
+                {% with customer.invoices.all as customer_invoices %}
+                {% if customer_invoices %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for invoice in customer_invoices|slice:":10" %}
+                            <tr>
+                                <td><a href="{% url 'invoices:invoice_detail' invoice.pk %}">{{ invoice.invoice_number }}</a></td>
+                                <td>{{ invoice.invoice_date }}</td>
+                                <td>₹{{ invoice.grand_total|floatformat:2 }}</td>
+                                <td>
+                                    {% if invoice.payment_status == 'paid' %}
+                                    <span class="badge bg-success">Paid</span>
+                                    {% elif invoice.payment_status == 'partial' %}
+                                    <span class="badge bg-warning">Partial</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Unpaid</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center mb-0">No invoices found for this customer.</p>
+                {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+</div>
+<a href="{% url 'customers:customer_list' %}" class="btn btn-outline-secondary mt-3"><i class="fas fa-arrow-left me-2"></i>Back to List</a>
+{% endblock %}

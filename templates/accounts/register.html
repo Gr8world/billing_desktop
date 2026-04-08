@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Billing Desktop{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-grid auth-grid-wide">
+            <div class="auth-showcase">
+                <span class="eyebrow">Launch your workspace</span>
+                <h1>Start billing with a setup that feels structured from day one.</h1>
+                <p>Create your account to manage invoices, product stock, customers, and business reporting in one focused app.</p>
+                <ul class="auth-list">
+                    <li><i class="fas fa-check-circle"></i><span>Organize companies, customers, and products under one roof.</span></li>
+                    <li><i class="fas fa-check-circle"></i><span>Issue professional invoices with tax calculations and print views.</span></li>
+                    <li><i class="fas fa-check-circle"></i><span>Review daily sales, monthly performance, and GST totals quickly.</span></li>
+                </ul>
+            </div>
+
+            <div class="auth-form-card">
+                <div class="auth-brand">
+                    <span class="brand-badge"><i class="fas fa-user-plus"></i></span>
+                    <div>
+                        <h2>Create Account</h2>
+                        <p class="mb-0">Set up your Billing Desktop login.</p>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <div class="small text-muted mt-1">{{ field.help_text|safe }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                        <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-brand w-100">Create Account</button>
+                </form>
+
+                <p class="form-note">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.input-error {
+    border: 1px solid red !important;
+}
+.input-success {
+    border: 1px solid green !important;
+}
+.live-error {
+    color: red;
+    font-size: 13px;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    function setupValidation(inputName, regex, message) {
+        const input = document.querySelector(`input[name='${inputName}']`);
+        if (!input) return;
+
+        const errorDiv = document.createElement("div");
+        errorDiv.classList.add("live-error");
+        input.parentNode.appendChild(errorDiv);
+
+        input.addEventListener("input", function () {
+            const value = input.value;
+
+            if (!regex.test(value)) {
+                errorDiv.innerText = message;
+                input.classList.add("input-error");
+                input.classList.remove("input-success");
+            } else {
+                errorDiv.innerText = "";
+                input.classList.remove("input-error");
+                input.classList.add("input-success");
+            }
+        });
+    }
+
+    // 🔹 Username → start with letter
+    setupValidation(
+        "username",
+        /^[A-Za-z][A-Za-z0-9]{2,}$/,
+        "Start with letter, min 3 chars, no special symbols"
+    );
+
+    // 🔹 First Name → only letters
+    setupValidation(
+        "first_name",
+        /^[A-Za-z]+$/,
+        "Only letters allowed"
+    );
+
+    // 🔹 Last Name → only letters
+    setupValidation(
+        "last_name",
+        /^[A-Za-z]+$/,
+        "Only letters allowed"
+    );
+
+    // 🔹 Phone → Indian format
+    setupValidation(
+        "phone",
+        /^[6-9]\d{9}$/,
+        "Enter valid 10-digit phone number"
+    );
+
+});
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Invoice Payment - {{ invoice.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="payment-container">
+    <div class="payment-card">
+        <div class="loader"></div>
+        <h3>Processing Payment</h3>
+        <p class="sub-text">Opening Razorpay...</p>
+        <p class="invoice-text">Invoice: #{{ invoice.invoice_number }}</p>
+        <p class="amount-text">Amount: ₹{{ invoice.grand_total|floatformat:2 }}</p>
+    </div>
+</div>
+
+<style>
+.payment-container {
+    padding: 40px;
+    margin-left: 260px;
+    min-height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+@media (max-width: 768px) {
+    .payment-container {
+        margin-left: 0;
+        padding: 20px;
+    }
+}
+
+.payment-card {
+    max-width: 500px;
+    width: 100%;
+    padding: 40px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    color: white;
+    text-align: center;
+}
+
+.loader {
+    width: 60px;
+    height: 60px;
+    border: 4px solid rgba(255,255,255,0.3);
+    border-top: 4px solid white;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.sub-text {
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+.invoice-text {
+    margin-top: 20px;
+    opacity: 0.8;
+    font-size: 13px;
+}
+
+.amount-text {
+    font-weight: bold;
+    margin-top: 5px;
+}
+</style>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var razorpayOptions = {
+        key: "{{ razorpay_key_id }}",
+        order_id: "{{ razorpay_order_id }}",
+        amount: {{ razorpay_amount }},
+        currency: 'INR',
+        name: "{{ company.name }}",
+        description: "Invoice #{{ invoice.invoice_number }}",
+        theme: { color: '#667eea' },
+        handler: function(response) {
+            fetch("{% url 'invoices:payment_success' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_signature: response.razorpay_signature,
+                    invoice_id: {{ invoice.pk }}
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    window.location.href = "{% url 'invoices:invoice_detail' pk=invoice.pk %}";
+                } else {
+                    alert('Payment verification failed: ' + data.message);
+                }
+            })
+            .catch(err => console.error(err));
+        },
+        prefill: {
+            name: "{{ invoice.customer.name }}",
+            email: "{{ invoice.customer.email }}",
+            contact: "{{ invoice.customer.phone }}"
+        },
+        notes: { invoice_id: "{{ invoice.invoice_number }}" }
+    };
+    var rzp = new Razorpay(razorpayOptions);
+    rzp.open();
+});
+</script>
+{% endblock %}

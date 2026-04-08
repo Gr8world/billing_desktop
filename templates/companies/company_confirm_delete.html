@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block page_title %}Delete Company{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <i class="fas fa-trash me-2"></i>Delete Company
+            </div>
+            <div class="card-body">
+                <p>Are you sure you want to delete <strong>{{ company.name }}</strong>?</p>
+                <p class="text-muted">This will also delete all associated customers, products, and invoices. This action cannot be undone.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger"><i class="fas fa-trash me-2"></i>Yes, Delete</button>
+                        <a href="{% url 'companies:company_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

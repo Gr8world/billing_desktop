@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block page_title %}Cancel Invoice{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <i class="fas fa-times me-2"></i>Cancel Invoice #{{ invoice.invoice_number }}
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Warning: This action will cancel the invoice and restore stock for all items.
+                </div>
+                
+                <p><strong>Invoice Details:</strong></p>
+                <ul>
+                    <li>Invoice #: {{ invoice.invoice_number }}</li>
+                    <li>Customer: {{ invoice.customer.name }}</li>
+                    <li>Amount: ₹{{ invoice.grand_total|floatformat:2 }}</li>
+                </ul>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Reason for Cancellation *</label>
+                        <textarea name="reason" class="form-control" rows="3" required placeholder="Please provide a reason for cancellation..."></textarea>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger"><i class="fas fa-times me-2"></i>Cancel Invoice</button>
+                        <a href="{% url 'invoices:invoice_detail' invoice.pk %}" class="btn btn-outline-secondary">Go Back</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
